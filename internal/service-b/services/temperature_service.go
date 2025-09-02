@@ -35,8 +35,6 @@ func (s *TemperatureService) GetTemperatureByCEP(ctx context.Context, cep string
 
 	// Passo 1: Busca informações do CEP
 	cepInfo, err := s.getCEPInfo(ctx, cep)
-	// LOG Retorno completo
-	fmt.Println(cepInfo)
 	if err != nil {
 		return nil, err
 	}

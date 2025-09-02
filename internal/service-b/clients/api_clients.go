@@ -112,7 +112,7 @@ func (c *ViaCEPClient) GetCEPInfo(ctx context.Context, cep string) (*models.ViaC
 	}
 
 	// Verifica se ViaCEP retornou erro (CEP não encontrado)
-	if cepResp.Erro {
+	if cepResp.HasError() {
 		span.SetAttributes(attribute.String("error", "cep_not_found"))
 		fmt.Printf("❌ [ViaCEP] CEP not found: %s\n", cep)
 		return nil, fmt.Errorf("CEP not found")

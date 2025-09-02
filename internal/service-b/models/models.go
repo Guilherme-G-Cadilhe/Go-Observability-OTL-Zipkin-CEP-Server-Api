@@ -20,13 +20,13 @@ type TemperatureResponse struct {
 
 // ViaCEPResponse - estrutura que a API ViaCEP retorna
 type ViaCEPResponse struct {
-	CEP         string `json:"cep"`
-	Logradouro  string `json:"logradouro"`
-	Complemento string `json:"complemento"`
-	Bairro      string `json:"bairro"`
-	Localidade  string `json:"localidade"` // Nome da cidade
-	UF          string `json:"uf"`         // Estado
-	Erro        bool   `json:"erro"`       // Campo que indica se CEP é inválido
+	CEP         string      `json:"cep"`
+	Logradouro  string      `json:"logradouro"`
+	Complemento string      `json:"complemento"`
+	Bairro      string      `json:"bairro"`
+	Localidade  string      `json:"localidade"` // Nome da cidade
+	UF          string      `json:"uf"`         // Estado
+	Erro        interface{} `json:"erro"`       // Aceita bool ou string
 }
 
 // WeatherAPIResponse - estrutura que a WeatherAPI retorna
@@ -43,4 +43,19 @@ type Current struct {
 type WeatherAPIResponse struct {
 	Location Location `json:"location"`
 	Current  Current  `json:"current"`
+}
+
+func (v *ViaCEPResponse) HasError() bool {
+	if v.Erro == nil {
+		return false
+	}
+
+	switch erro := v.Erro.(type) {
+	case bool:
+		return erro
+	case string:
+		return erro == "true" || erro == "1"
+	default:
+		return false
+	}
 }

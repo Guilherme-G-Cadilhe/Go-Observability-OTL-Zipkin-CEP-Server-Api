@@ -49,14 +49,16 @@ func (h *WeatherHandler) HandleWeather(w http.ResponseWriter, r *http.Request) {
 	}
 	// Valida o CEP novamente (defesa em profundidade)
 	if !h.isValidCEP(req.CEP) {
+		fmt.Printf("CEP not valid %s\n", req.CEP)
 		h.sendError(w, "invalid zipcode", http.StatusUnprocessableEntity)
 		return
 	}
+	fmt.Println(req.CEP, "req.CEP")
 
 	// Chama o serviço para buscar temperatura
 	response, err := h.temperatureService.GetTemperatureByCEP(ctx, req.CEP)
 	if err != nil {
-		fmt.Printf("Error getting temperature %s\n", err)
+		fmt.Printf("Error GetTemperatureByCEP:  %s\n", err)
 		// Determina o status HTTP baseado no tipo de erro
 		statusCode := h.getStatusCodeFromError(err.Error())
 		h.sendError(w, err.Error(), statusCode)
