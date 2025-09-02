@@ -1,0 +1,48 @@
+# Multi-stage build para otimizar tamanho da imagem
+
+# Stage 1: Build
+FROM golang:1.23-alpine AS builder
+
+# Instala certificados SSL (necessário para HTTPS)
+RUN apk add --no-cache ca-certificates
+
+# Define diretório de trabalho
+WORKDIR /app
+
+# Copia arquivos de dependências primeiro (cache do Docker)
+COPY go.mod go.sum ./
+
+# Baixa dependências
+RUN go mod download
+
+# Copia código fonte
+COPY . .
+
+# Compila o binário
+# CGO_ENABLED=0 = binário estático (sem dependências externas)
+# GOOS=linux = compila para Linux
+RUN CGO_ENABLED=0 GOOS=linux go build -o service-a ./cmd/service-a
+
+# Stage 2: Runtime (imagem mínima)
+FROM alpine:latest
+
+# Instala certificados SSL na imagem final
+RUN apk --no-cache add ca-certificates
+
+# Cria usuário não-root (segurança)
+RUN adduser -D -s /bin/sh appuser
+
+# Define diretório de trabalho
+WORKDIR /app
+
+# Copia o binário do stage anterior
+COPY --from=builder /app/service-a .
+
+# Muda para usuário não-root
+USER appuser
+
+# Expõe a porta
+EXPOSE 8080
+
+# Comando para executar
+CMD ["./service-a"]

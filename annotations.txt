@@ -1,0 +1,29 @@
+OpenTelemetry Core - o "cérebro" da observabilidade
+> go.opentelemetry.io/otel v1.19.0
+- Fornece APIs principais para criar traces, metrics e logs
+- É como o "padrão" que todos os outros pacotes seguem
+- Não faz nada sozinho, precisa dos outros pacotes
+
+Exportador para Zipkin - "entregador" dos dados
+> go.opentelemetry.io/otel/exporters/zipkin v1.19.0  
+- Pega os traces que criamos e envia para o Zipkin
+- Zipkin é uma ferramenta visual para ver os traces
+- Converte dados do formato OTEL para formato que Zipkin entende
+
+SDK de Tracing - "motor" que processa os traces
+> go.opentelemetry.io/otel/sdk v1.19.0
+- Implementação real do OpenTelemetry
+- Gerencia spans, faz batching, sampling
+- É quem realmente "trabalha" com os dados
+
+API de Tracing - "interface" para criar spans
+> go.opentelemetry.io/otel/trace v1.19.0
+- Define como criar spans e contexts
+- Usado quando fazemos tracer.Start()
+- É a API que usamos no código
+
+Instrumentação HTTP automática - "mágica" para HTTP
+> go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.45.0
+- Cria spans automaticamente para requests HTTP
+- Adiciona headers para propagar contexto entre serviços
+- Economiza muito código manual!
